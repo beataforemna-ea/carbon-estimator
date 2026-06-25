@@ -1,0 +1,458 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Carbon Income Estimator</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #F8FAF7;
+    --card: #E8F2E5;
+    --card-border: #C8E0C3;
+    --green-deep: #2A5F3C;
+    --green-mid: #3D8B5C;
+    --green-accent: #3D8B5C;
+    --text-primary: #1B2E20;
+    --text-muted: #5F7A63;
+    --text-light: #89A08D;
+    --checkbox-border: #B0C8B4;
+    --checkbox-active-bg: #2A5F3C;
+    --track-bg: #C8DEC4;
+    --track-fill: #2A5F3C;
+    --thumb: #2A5F3C;
+    --cta-bg: #2A5F3C;
+    --cta-hover: #1E4A2D;
+    --divider: #D4E5D0;
+    --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  }
+
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text-primary);
+    padding: 32px 28px 28px;
+    min-width: 280px;
+  }
+
+  /* ── LAYOUT ── */
+  .layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+
+  @media (max-width: 560px) {
+    body { padding: 24px 20px 20px; }
+    .layout { grid-template-columns: 1fr; }
+  }
+
+  /* ── SLIDER SECTION ── */
+  .controls {}
+
+  .section-label {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 16px;
+    letter-spacing: -0.01em;
+  }
+
+  .slider-wrap {
+    margin-bottom: 8px;
+  }
+
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--track-bg);
+    outline: none;
+    cursor: pointer;
+    position: relative;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--thumb);
+    cursor: pointer;
+    box-shadow: 0 1px 4px rgba(42,95,60,0.25), 0 0 0 3px #fff;
+    transition: box-shadow 0.15s;
+  }
+
+  input[type="range"]::-moz-range-thumb {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--thumb);
+    cursor: pointer;
+    border: none;
+    box-shadow: 0 1px 4px rgba(42,95,60,0.25), 0 0 0 3px #fff;
+  }
+
+  input[type="range"]:focus-visible::-webkit-slider-thumb {
+    box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--green-mid);
+  }
+
+  .slider-labels {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 10px;
+    font-size: 13px;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .slider-labels .current {
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  /* ── CHECKBOXES ── */
+  .practices-label {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 10px;
+    margin-top: 24px;
+  }
+
+  .checkbox-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .checkbox-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 14px;
+    border: 1.5px solid var(--checkbox-border);
+    border-radius: 10px;
+    cursor: pointer;
+    user-select: none;
+    background: #fff;
+    transition: border-color 0.15s, background 0.15s;
+  }
+
+  .checkbox-item:hover {
+    border-color: var(--green-mid);
+    background: #F2F9F0;
+  }
+
+  .checkbox-item.checked {
+    border-color: var(--green-mid);
+    background: #F0F8EE;
+  }
+
+  .checkbox-item:focus-visible {
+    outline: 2px solid var(--green-mid);
+    outline-offset: 2px;
+  }
+
+  .checkbox-box {
+    width: 20px;
+    height: 20px;
+    border-radius: 5px;
+    border: 1.5px solid var(--checkbox-border);
+    background: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: background 0.15s, border-color 0.15s;
+  }
+
+  .checkbox-item.checked .checkbox-box {
+    background: var(--checkbox-active-bg);
+    border-color: var(--checkbox-active-bg);
+  }
+
+  .checkbox-box svg {
+    display: none;
+  }
+
+  .checkbox-item.checked .checkbox-box svg {
+    display: block;
+  }
+
+  .checkbox-text {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-primary);
+    line-height: 1.2;
+  }
+
+  .checkbox-text .required-tag {
+    font-weight: 400;
+    color: var(--text-muted);
+    font-size: 13px;
+  }
+
+  /* ── RESULT CARD ── */
+  .result-card {
+    background: var(--card);
+    border: 1.5px solid var(--card-border);
+    border-radius: 16px;
+    padding: 28px 24px 24px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 200px;
+  }
+
+  .result-title {
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--text-primary);
+    line-height: 1.35;
+    text-wrap: balance;
+    margin-bottom: 18px;
+  }
+
+  .result-amount {
+    font-size: clamp(36px, 6vw, 48px);
+    font-weight: 800;
+    color: var(--green-deep);
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    margin-bottom: 8px;
+    transition: opacity 0.2s;
+  }
+
+  .result-period {
+    font-size: 14px;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+  }
+
+  .result-condition {
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.4;
+    text-wrap: balance;
+  }
+
+  /* ── DISCLAIMER ── */
+  .divider {
+    border: none;
+    border-top: 1px solid var(--divider);
+    margin: 24px 0 18px;
+  }
+
+  .disclaimer {
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.6;
+    max-width: 640px;
+  }
+
+  /* ── CTA ── */
+  .cta-section {
+    margin-top: 20px;
+    text-align: center;
+  }
+
+  .cta-headline {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1.4;
+    text-wrap: balance;
+    margin-bottom: 16px;
+  }
+
+  .cta-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 28px;
+    background: var(--cta-bg);
+    color: #fff;
+    font-family: var(--font);
+    font-size: 15px;
+    font-weight: 600;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    text-decoration: none;
+    letter-spacing: -0.01em;
+    transition: background 0.15s, transform 0.1s;
+  }
+
+  .cta-button:hover {
+    background: var(--cta-hover);
+  }
+
+  .cta-button:active {
+    transform: translateY(1px);
+  }
+
+  .cta-button:focus-visible {
+    outline: 2px solid var(--green-mid);
+    outline-offset: 3px;
+  }
+
+  .cta-button .arrow {
+    font-size: 16px;
+    transition: transform 0.15s;
+  }
+
+  .cta-button:hover .arrow {
+    transform: translateX(3px);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; }
+  }
+</style>
+
+<div class="layout">
+  <!-- LEFT: Controls -->
+  <div class="controls">
+    <div class="section-label">Farm size:</div>
+
+    <div class="slider-wrap">
+      <input
+        type="range"
+        id="farm-slider"
+        min="50"
+        max="3000"
+        value="500"
+        step="10"
+        aria-label="Farm size in hectares"
+      >
+    </div>
+    <div class="slider-labels">
+      <span>50 ha</span>
+      <span class="current" id="slider-display">500 ha</span>
+      <span>3,000 ha</span>
+    </div>
+
+    <div class="practices-label">New practices you can start:</div>
+
+    <div class="checkbox-list" id="checkbox-list">
+      <div class="checkbox-item" data-value="cover-crops" tabindex="0" role="checkbox" aria-checked="false">
+        <div class="checkbox-box">
+          <svg width="12" height="9" viewBox="0 0 12 9" fill="none">
+            <path d="M1 4L4.5 7.5L11 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <span class="checkbox-text">Cover crops<span class="required-tag">* (required)</span></span>
+      </div>
+
+      <div class="checkbox-item" data-value="reduced-tillage" tabindex="0" role="checkbox" aria-checked="false">
+        <div class="checkbox-box">
+          <svg width="12" height="9" viewBox="0 0 12 9" fill="none">
+            <path d="M1 4L4.5 7.5L11 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <span class="checkbox-text">Reduced tillage</span>
+      </div>
+
+      <div class="checkbox-item" data-value="no-tillage" tabindex="0" role="checkbox" aria-checked="false">
+        <div class="checkbox-box">
+          <svg width="12" height="9" viewBox="0 0 12 9" fill="none">
+            <path d="M1 4L4.5 7.5L11 1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <span class="checkbox-text">No tillage</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT: Result -->
+  <div class="result-card" aria-live="polite" aria-atomic="true">
+    <div class="result-title">Estimated annual<br>income:</div>
+    <div class="result-amount" id="result-amount">€0</div>
+    <div class="result-period">per year</div>
+    <div class="result-condition">if selected practices are new to your farm</div>
+  </div>
+</div>
+
+<hr class="divider">
+
+<p class="disclaimer">
+  This is a rough estimate based on typical Central European farms. Your actual earnings depend on which practices are new to your operation, your soil conditions, and the carbon credit market. We confirm the precise number with you during the free consultation.
+</p>
+
+<div class="cta-section">
+  <p class="cta-headline">Get a precise estimate based on your soil, your fields, and what's actually new to your farm.</p>
+  <button class="cta-button" onclick="alert('Consultation form coming soon.')">
+    Get a custom estimate <span class="arrow">→</span>
+  </button>
+</div>
+
+<script>
+  const RATES = {
+    'cover-crops':    47,   // €/ha — low individual practice
+    'reduced-tillage': 30,  // €/ha — medium
+    'no-tillage':      65   // €/ha — significant
+  };
+
+  const slider = document.getElementById('farm-slider');
+  const display = document.getElementById('slider-display');
+  const amountEl = document.getElementById('result-amount');
+  const items = document.querySelectorAll('.checkbox-item');
+
+  function getState() {
+    const ha = parseInt(slider.value, 10);
+    const checked = new Set(
+      [...items]
+        .filter(el => el.classList.contains('checked'))
+        .map(el => el.dataset.value)
+    );
+    return { ha, checked };
+  }
+
+  function formatEuro(n) {
+    return '€' + n.toLocaleString('en-IE', { maximumFractionDigits: 0 });
+  }
+
+  function updateSliderTrack() {
+    const min = parseInt(slider.min, 10);
+    const max = parseInt(slider.max, 10);
+    const val = parseInt(slider.value, 10);
+    const pct = ((val - min) / (max - min)) * 100;
+    slider.style.background =
+      `linear-gradient(to right, #2A5F3C 0%, #2A5F3C ${pct}%, #C8DEC4 ${pct}%, #C8DEC4 100%)`;
+  }
+
+  function render() {
+    const { ha, checked } = getState();
+    display.textContent = ha.toLocaleString('en-IE') + ' ha';
+    updateSliderTrack();
+
+    let total = 0;
+    checked.forEach(key => { total += ha * RATES[key]; });
+
+    amountEl.textContent = formatEuro(total);
+  }
+
+  slider.addEventListener('input', render);
+
+  items.forEach(item => {
+    function toggle() {
+      const isChecked = item.classList.toggle('checked');
+      item.setAttribute('aria-checked', String(isChecked));
+      render();
+    }
+    item.addEventListener('click', toggle);
+    item.addEventListener('keydown', e => {
+      if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); toggle(); }
+    });
+  });
+
+  // init
+  updateSliderTrack();
+  render();
+</script>
